@@ -365,7 +365,7 @@
   grid-template-columns: 1fr 1.4fr;
   gap: var(--spacing-m);
   width: 90%;
-  max-width: 1100px;
+  max-width: 2000px;
 }
 
 .owl-demo .welcome_grid .widget_block {
