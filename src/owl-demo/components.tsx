@@ -11,6 +11,8 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Chart from "chart.js/auto";
 import { MarkdownEditor } from "./MarkdownEditor";
+import changeEmailBg from "./assets/bg_2.webp";
+import changePasswordBg from "./assets/bg_3.webp";
 import "./styles.css";
 
 /* ---------------------------------------------------------------------------
@@ -25,6 +27,10 @@ import "./styles.css";
  *               ColumnHeader, Task, TaskContent, TaskList (Tasks/*.tsx)
  *   Projects:   ProjectsTab, ProjectsHeader, ProjectsList, ProjectCard
  *               (Projects/*.tsx)
+ *   Account:    AccountTab, ChangeEmailModal, ChangePasswordModal,
+ *               LoginHistoryModal, DeleteAccountModal, SubscriptionPlanModal
+ *               (Account/*.tsx)
+ *   Settings:   SettingsTab controls (Settings/*.tsx)
  *   Stats:      StatisticTab, Block, BlockIcon, BlockContent, and the
  *               dedicated metric blocks + TasksChartBlock, ProjectsChartBlock
  *               (Statistics/StatisticsComponents.tsx, Charts/*.tsx)
@@ -176,12 +182,13 @@ const PomodoroModal: React.FC<{
         borderRadius: "var(--spacing-xl)",
         padding: "var(--spacing-l)",
         width: "500px",
-        marginTop: "60px",
         boxShadow: "var(--shadow-l)",
         position: "fixed",
-        top: "0px",
+        top: "60px",
+        left: "0px",
+        right: "0px",
+        margin: "0 auto",
         flexDirection: "row",
-        left: "calc(50% - 250px - var(--spacing-s) - var(--spacing-s))",
         zIndex: 100,
         cursor: "auto",
         gap: "10%",
@@ -399,58 +406,73 @@ const DemoPomodoroTimer: React.FC = () => {
           backgroundColor: isRunning ? "var(--bg2)" : "transparent",
           borderRadius: "var(--border-radius)",
           padding: "0px",
+          transition: "background-color 0.5s ease-in, width 0.4s ease-in",
         }}
         initial={{ opacity: 0, width: 0 }}
-        animate={{ opacity: 1, width: isRunning ? "auto" : "40px" }}
+        animate={{ opacity: 1, width: isRunning ? "150px" : "40px" }}
         exit={{ opacity: 0, width: 0 }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.5 }}
       >
-        {isRunning ? (
-          <button
-            onClick={toggleModal}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              backgroundColor: "transparent",
-              backdropFilter: "blur(10px)",
-              borderRadius: "var(--spacing-l)",
-              height: "40px",
-              width: "auto",
-              cursor: "pointer",
-              position: "relative",
-              color: "var(--fg)",
-              fontSize: "medium",
-              gap: "var(--spacing-s)",
-              border: "none",
-              padding: "var(--spacing-l)",
-              paddingLeft: "var(--spacing-s)",
-              paddingRight: "var(--spacing-s)",
-              boxShadow: "none",
-            }}
-          >
-            <CircularProgressBar
-              size={30}
-              strokeWidth={5}
-              trackColor="var(--bg)"
-              progressColor={isWorking ? "var(--red)" : "var(--green)"}
-              progress={
-                (timeLeft / ((isWorking ? workTime : breakTime) * 60)) * 100
-              }
-            />
-            <span style={{ zIndex: 1 }}>
-              {isWorking ? "Work" : "Break"} {formatTime(timeLeft)}
-            </span>
-          </button>
-        ) : (
-          <button
-            onClick={toggleModal}
-            className="navigate_button centered_content"
-            style={{ height: "40px", width: "40px" }}
-          >
-            <i className="fa-solid fa-clock"></i>
-            <span className="tooltip">Pomodoro</span>
-          </button>
-        )}
+        <button
+          onClick={toggleModal}
+          className="navigate_button centered_content"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            backgroundColor: "transparent",
+            backdropFilter: "blur(10px)",
+            borderRadius: "var(--spacing-l)",
+            height: "40px",
+            cursor: "pointer",
+            position: "relative",
+            color: "var(--fg)",
+            fontSize: "medium",
+            gap: "var(--spacing-s)",
+            border: "none",
+            padding: "var(--spacing-l)",
+            paddingLeft: "var(--spacing-s)",
+            paddingRight: "var(--spacing-s)",
+            boxShadow: "none",
+            width: "100%",
+          }}
+        >
+          {isRunning ? (
+            <div
+              className="centered_content"
+              style={{
+                width: "100%",
+                flexDirection: "row",
+                gap: "var(--spacing-m)",
+                justifyContent: "space-between",
+              }}
+            >
+              <CircularProgressBar
+                size={30}
+                strokeWidth={5}
+                trackColor="var(--bg)"
+                progressColor={isWorking ? "var(--red)" : "var(--green)"}
+                progress={
+                  (timeLeft / ((isWorking ? workTime : breakTime) * 60)) * 100
+                }
+              />
+              <span style={{ zIndex: 1 }}>
+                {isWorking ? "Work" : "Break"} {formatTime(timeLeft)}
+              </span>
+            </div>
+          ) : (
+            <div
+              className="centered_content"
+              style={{
+                width: "100%",
+                flexDirection: "row",
+                gap: "var(--spacing-m)",
+              }}
+            >
+              <i className="fa-regular fa-clock"></i>
+              <span className="tooltip">Pomodoro</span>
+            </div>
+          )}
+        </button>
       </motion.div>
 
       <AnimatePresence>
@@ -570,20 +592,15 @@ const TimeBlock: React.FC = () => {
     const id = setInterval(update, 60 * 1000);
     return () => clearInterval(id);
   }, []);
-  return (
-    <h1
-      style={{
-        fontSize: "var(--text-5xl)",
-        fontWeight: 700,
-        padding: "0px",
-        margin: "0px",
-        letterSpacing: "-0.02em",
-      }}
-    >
-      {time}
-    </h1>
-  );
+  return <h1 className="welcome_time">{time}</h1>;
 };
+
+const GreetingBlock: React.FC = () => (
+  <div className="welcome_greeting">
+    <span>Welcome,</span>
+    <span className="welcome_greeting_name">nighty</span>
+  </div>
+);
 
 const DateBlock: React.FC = () => {
   const [date, setDate] = useState({ day: "", month: "", weekday: "" });
@@ -802,8 +819,8 @@ const Calendar: React.FC<{ tasks?: DemoCalendarTask[] }> = ({ tasks }) => {
         currentDate.getMonth() === new Date().getMonth() &&
         currentDate.getFullYear() === new Date().getFullYear();
       const backgroundColor =
-        isSelected || isToday ? "var(--accent)" : "transparent";
-      const textColor = isSelected || isToday ? "var(--bg)" : "var(--fg)";
+        isSelected || isToday ? "var(--accent-disabled)" : "transparent";
+      const textColor = isSelected || isToday ? "var(--accent)" : "var(--fg)";
       return (
         <button
           key={`day-${day}`}
@@ -818,9 +835,19 @@ const Calendar: React.FC<{ tasks?: DemoCalendarTask[] }> = ({ tasks }) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const containerRect =
                 containerRef.current.getBoundingClientRect();
+              const tooltipWidth = Math.min(
+                300,
+                Math.max(200, containerRect.width - 8),
+              );
               setClickedDay(day);
               setTooltipPosition({
-                x: rect.left - containerRect.left,
+                x: Math.max(
+                  4,
+                  Math.min(
+                    rect.left - containerRect.left - tooltipWidth / 2 + 5,
+                    containerRect.width - tooltipWidth - 4,
+                  ),
+                ),
                 y: rect.top - containerRect.top,
               });
             }
@@ -892,8 +919,9 @@ const Calendar: React.FC<{ tasks?: DemoCalendarTask[] }> = ({ tasks }) => {
         position: "relative",
         width: "100%",
         display: "flex",
-        justifyContent: "space-evenly",
+        justifyContent: "center",
         alignItems: "center",
+        alignContent: "center",
         flexDirection: "column",
       }}
     >
@@ -905,7 +933,7 @@ const Calendar: React.FC<{ tasks?: DemoCalendarTask[] }> = ({ tasks }) => {
           width: "100%",
           marginBottom: "var(--spacing-s)",
           gap: "var(--spacing-s)",
-          height: "40px",
+          height: "60px",
         }}
       >
         <div style={{ display: "flex", gap: "2px" }}>
@@ -1004,7 +1032,7 @@ const Calendar: React.FC<{ tasks?: DemoCalendarTask[] }> = ({ tasks }) => {
             alignItems: "flex-start",
             justifyContent: "flex-start",
             position: "absolute",
-            left: tooltipPosition.x - 100 + 5,
+            left: tooltipPosition.x,
             top: tooltipPosition.y - 40,
             transform: "translateY(-100%)",
             backgroundColor: "var(--surface-popover)",
@@ -1013,8 +1041,8 @@ const Calendar: React.FC<{ tasks?: DemoCalendarTask[] }> = ({ tasks }) => {
             padding: "var(--spacing-m)",
             boxShadow: "var(--shadow)",
             zIndex: 1000,
-            minWidth: "200px",
-            maxWidth: "300px",
+            minWidth: "min(200px, calc(100% - 8px))",
+            maxWidth: "min(300px, calc(100% - 8px))",
             maxHeight: "300px",
             overflowY: "auto",
             gap: "var(--spacing-s)",
@@ -1043,7 +1071,8 @@ const Calendar: React.FC<{ tasks?: DemoCalendarTask[] }> = ({ tasks }) => {
                   borderBottom: "1px solid var(--border-light)",
                   display: "flex",
                   flexDirection: "row",
-                  alignItems: "center",
+                  alignItems: "flex-start",
+                  textAlign: "left",
                   gap: "var(--spacing-s)",
                   fontSize: "var(--text-md)",
                 }}
@@ -1072,13 +1101,11 @@ const CalendarWidget: React.FC<{ tasks?: DemoCalendarTask[] }> = ({
     id="calendar-widget"
     style={{
       margin: "0px",
-      justifyContent: "flex-start",
+      justifyContent: "center",
       alignItems: "center",
       zIndex: "50",
       overflow: "visible",
       position: "relative",
-      gridColumn: 2,
-      gridRow: "1 / span 2",
     }}
   >
     <Calendar tasks={tasks} />
@@ -1304,9 +1331,6 @@ const ActivityGraph: React.FC<{ activityCounts?: Map<string, number> }> = ({
     repositionTooltip();
   }, [repositionTooltip]);
 
-  const CELL_SIZE = 13;
-  const CELL_GAP = 5;
-
   const activityData = activityCounts || new Map<string, number>();
   const today = new Date();
   const startDate = new Date(today.getFullYear(), 0, 1);
@@ -1352,32 +1376,13 @@ const ActivityGraph: React.FC<{ activityCounts?: Map<string, number> }> = ({
   const dayLabels = ["", "Mon", "", "Wed", "", "Fri", ""];
 
   return (
-    <div
-      className="widget_block activity-graph"
-      style={{
-        gridColumn: "1 / -1",
-        padding: "var(--spacing-l)",
-        overflow: "hidden",
-        position: "relative",
-      }}
-    >
-      <div
-        style={{
-          overflowX: "auto",
-          overflowY: "hidden",
-          width: "100%",
-          display: "flex",
-          justifyContent: "center",
-        }}
-      >
+    <div className="widget_block activity-graph">
+      <div className="activity-graph_scroll">
         <div
+          className="activity-graph_grid"
           style={{
-            display: "grid",
-            gridTemplateColumns: `24px repeat(${weeks.length}, ${CELL_SIZE}px)`,
-            gridTemplateRows: `auto repeat(7, ${CELL_SIZE}px)`,
-            gap: CELL_GAP,
-            minWidth: "fit-content",
-            position: "relative",
+            gridTemplateColumns: `24px repeat(${weeks.length}, var(--activity-cell-size))`,
+            gridTemplateRows: `auto repeat(7, var(--activity-cell-size))`,
           }}
         >
           {monthLabels.map((m, i) => (
@@ -1386,7 +1391,6 @@ const ActivityGraph: React.FC<{ activityCounts?: Map<string, number> }> = ({
               style={{
                 gridColumn: `${m.weekIndex + 2} / span ${monthLabels[i + 1] ? monthLabels[i + 1].weekIndex - m.weekIndex : weeks.length - m.weekIndex}`,
                 gridRow: 1,
-                fontSize: "var(--text-xs)",
                 opacity: 0.4,
                 color: "var(--fg)",
               }}
@@ -1396,11 +1400,11 @@ const ActivityGraph: React.FC<{ activityCounts?: Map<string, number> }> = ({
           ))}
           {dayLabels.map((label, i) => (
             <div
-              key={`day-label-${i}`}
+              key={`day-${i}`}
               style={{
                 gridColumn: 1,
                 gridRow: i + 2,
-                fontSize: "var(--text-xs)",
+                fontSize: "var(--text-md)",
                 opacity: 0.4,
                 display: "flex",
                 alignItems: "center",
@@ -1423,8 +1427,8 @@ const ActivityGraph: React.FC<{ activityCounts?: Map<string, number> }> = ({
                   style={{
                     gridColumn: wi + 2,
                     gridRow: di + 2,
-                    width: CELL_SIZE,
-                    height: CELL_SIZE,
+                    width: "var(--activity-cell-size)",
+                    height: "var(--activity-cell-size)",
                     borderRadius: 2,
                     backgroundColor: "var(--accent)",
                     opacity: getOpacity(day.count),
@@ -1587,7 +1591,7 @@ const TodayTasksBlock: React.FC = () => {
   const t = useTimer(4000);
   return (
     <Block
-      iconClass="fa-solid fa-fire-flame-curved"
+      iconClass="fa-solid fa-list-check"
       color="var(--accent)"
       text="Tasks"
       subtitle="Today"
@@ -1600,7 +1604,7 @@ const DaysActivityBlock: React.FC = () => {
   const t = useTimer(6000);
   return (
     <Block
-      iconClass="fa-regular fa-circle-check"
+      iconClass="fa-solid fa-calendar-days"
       color="var(--accent)"
       text="Days"
       subtitle="TOTAL"
@@ -1613,16 +1617,16 @@ const TasksProgressBlock: React.FC = () => {
   const total = 30;
   const completed = 18 + (useTimer(6000) % 2);
   const progress = Math.round((completed / total) * 100);
-  let emojiClass = "fa-regular fa-face-smile";
+  let emojiClass = "fa-solid fa-face-smile";
   let emojiColor = "var(--blue)";
   if (progress > 70) {
-    emojiClass = "fa-regular fa-face-grin-stars";
+    emojiClass = "fa-solid fa-face-grin-stars";
     emojiColor = "var(--green)";
   } else if (progress < 21) {
-    emojiClass = "fa-regular fa-face-frown";
+    emojiClass = "fa-solid fa-face-frown";
     emojiColor = "var(--red)";
   } else if (progress < 41) {
-    emojiClass = "fa-regular fa-face-meh";
+    emojiClass = "fa-solid fa-face-meh";
     emojiColor = "var(--yellow)";
   }
   return (
@@ -1640,7 +1644,7 @@ const LongestStreakBlock: React.FC = () => {
   const t = useTimer(6000);
   return (
     <Block
-      iconClass="fa-regular fa-star"
+      iconClass="fa-solid fa-trophy"
       color="var(--yellow)"
       text="Days"
       subtitle="LONGEST STREAK"
@@ -1653,7 +1657,7 @@ const TotalProjectsBlock: React.FC = () => {
   const t = useTimer(6000);
   return (
     <Block
-      iconClass="fa-solid fa-meteor"
+      iconClass="fa-solid fa-folder-tree"
       color="var(--purple)"
       text="Projects"
       subtitle="TOTAL PROJECTS"
@@ -1665,7 +1669,7 @@ const TotalProjectsBlock: React.FC = () => {
 const DeadlineProjectsBlock: React.FC = () => {
   return (
     <Block
-      iconClass="fa-solid fa-fire"
+      iconClass="fa-solid fa-hourglass-end"
       color="var(--red)"
       text="Projects"
       subtitle="End of month"
@@ -1859,26 +1863,36 @@ const WelcomeTab: React.FC = () => {
   }, []);
   return (
     <motion.div
-      className="centered_content"
+      className="welcome_tab"
       id="main_tab"
-      style={{
-        gap: "var(--spacing-l)",
-        height: "100%",
-        width: "auto",
-        padding: "var(--spacing-l)",
-        margin: "0px",
-      }}
+      initial={{ opacity: 0, zoom: 0.1 }}
+      animate={{ opacity: 1, zoom: 1 }}
+      exit={{ opacity: 0, zoom: 0.1 }}
+      transition={{ duration: 0.5 }}
     >
+      <div className="welcome_header">
+        <TimeBlock />
+        <GreetingBlock />
+      </div>
       <div className="welcome_grid">
-        <DateBlock />
-        <CalendarWidget tasks={tasksWithDeadline} />
-        <QuoteWidget />
-        <div className="stat_blocks_row">
+        <div className="welcome_stat welcome_days">
           <DaysActivityBlock />
+        </div>
+        <div className="welcome_stat welcome_streak">
           <CurrentStreakBlock />
+        </div>
+        <div className="welcome_stat welcome_today">
           <TodayTasksBlock />
         </div>
-        <ActivityGraph activityCounts={activityCounts} />
+        <div className="welcome_stat welcome_deadline">
+          <DeadlineProjectsBlock />
+        </div>
+        <div className="welcome_calendar">
+          <CalendarWidget tasks={tasksWithDeadline} />
+        </div>
+        <div className="welcome_activity">
+          <ActivityGraph activityCounts={activityCounts} />
+        </div>
       </div>
     </motion.div>
   );
@@ -2687,18 +2701,23 @@ const BoardElement: React.FC<{
     style={{
       backgroundColor: isSelected ? "var(--accent-disabled)" : "transparent",
       color: isSelected ? "var(--accent)" : "var(--fg)",
-      border: isSelected ? "3px solid var(--accent)" : "3px solid transparent",
       cursor: isSelected ? "auto" : "grab",
       userSelect: "none",
       textAlign: "left",
       margin: "5px 0",
       borderRadius: "var(--border-radius)",
       outline: "none",
-      width: "calc(100% - var(--spacing-s) - var(--spacing-s))",
+      width: "calc(100% - var(--spacing-s))",
       padding: "0 0 0 var(--spacing-s)",
       height: "40px",
       display: "flex",
       alignItems: "center",
+    }}
+    onMouseEnter={(e) => {
+      if (!isSelected) e.currentTarget.style.backgroundColor = "var(--hover)";
+    }}
+    onMouseLeave={(e) => {
+      if (!isSelected) e.currentTarget.style.backgroundColor = "";
     }}
   >
     <h1 style={{ margin: 0, display: "flex", alignItems: "center" }}>
@@ -4157,15 +4176,7 @@ const ProjectsHeader: React.FC<{
   onToggleDirection,
   onAddProject,
 }) => (
-  <div
-    className="tab_header_content"
-    style={{
-      display: "flex",
-      alignItems: "center",
-      gap: "var(--spacing-s)",
-      height: "45px",
-    }}
-  >
+  <div className="tab_header_content">
     <DemoSelect
       className="sort_selector"
       value={sortBy}
@@ -4189,10 +4200,9 @@ const ProjectsHeader: React.FC<{
     <button
       className="button centered_content"
       style={{
-        width: "35px",
-        height: "45px",
-        aspectRatio: "1/1",
-        padding: "0px",
+        width: "20px",
+        height: "20px",
+        padding: "10px",
         margin: "0px",
         backgroundColor: "transparent",
         boxShadow: "none",
@@ -4208,13 +4218,13 @@ const ProjectsHeader: React.FC<{
         <i
           className="fa-solid fa-arrow-up centered_content"
           style={{
-            width: "35px",
-            height: "45px",
+            width: "20px",
+            height: "20px",
             display: "flex",
             alignContent: "center",
             justifyContent: "center",
             alignItems: "center",
-            padding: "0px",
+            padding: "10px",
             margin: "0px",
             backgroundColor: "transparent",
           }}
@@ -4223,13 +4233,13 @@ const ProjectsHeader: React.FC<{
         <i
           className="fa-solid fa-arrow-down centered_content"
           style={{
-            width: "35px",
-            height: "45px",
+            width: "20px",
+            height: "20px",
             display: "flex",
             alignContent: "center",
             justifyContent: "center",
             alignItems: "center",
-            padding: "0px",
+            padding: "10px",
             margin: "0px",
             backgroundColor: "transparent",
           }}
@@ -4240,14 +4250,13 @@ const ProjectsHeader: React.FC<{
       className="button centered_content"
       id="create_project_card"
       style={{
-        width: "35px",
-        height: "45px",
-        aspectRatio: "1/1",
+        width: "20px",
+        height: "20px",
         textAlign: "center",
         justifyContent: "center",
         alignContent: "center",
         alignItems: "center",
-        padding: "0px",
+        padding: "10px",
         margin: "0px",
         backgroundColor: "transparent",
         boxShadow: "none",
@@ -4257,10 +4266,15 @@ const ProjectsHeader: React.FC<{
       <i
         className="fa-solid fa-plus centered_content"
         style={{
-          width: "35px",
-          height: "45px",
+          width: "20px",
+          height: "20px",
           display: "flex",
-          flexDirection: "column",
+          alignContent: "center",
+          justifyContent: "center",
+          alignItems: "center",
+          padding: "10px",
+          margin: "0px",
+          backgroundColor: "transparent",
         }}
       ></i>
     </button>
@@ -5652,137 +5666,633 @@ const SubscriptionPlanModal: React.FC<{
   );
 };
 
-const AccountControl: React.FC<{ onOpenSubPlan: () => void }> = ({
-  onOpenSubPlan,
-}) => (
-  <div
-    style={{
-      display: "flex",
-      flexDirection: "column",
-      alignContent: "center",
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: "var(--bg2)",
-      width: "100%",
-      boxSizing: "border-box",
-      borderRadius: "var(--border-radius-l)",
-      padding: "var(--spacing-l)",
-    }}
+/* ChangeEmailModal / ChangePasswordModal / DeleteAccountModal from
+   Account/*Modal.tsx of the app (api calls replaced with demo state) */
+const AccountModalShell: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+}> = ({ children, className = "login_modal", style }) => (
+  <motion.div
+    className="modal"
+    style={{ userSelect: "none" }}
+    initial={{ opacity: 0, y: -100 }}
+    exit={{ opacity: 0, y: -100 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.3 }}
   >
-    <button className="menu_button" onClick={onOpenSubPlan}>
-      Change subscription plan
-    </button>
-    <button className="menu_button" onClick={() => undefined}>
-      Change email
-    </button>
-    <button className="menu_button" onClick={() => undefined}>
-      Change password
-    </button>
-    <button className="menu_button" style={{ color: "var(--red)" }}>
-      Logout
-    </button>
-    <button className="menu_button" style={{ color: "var(--red)" }}>
-      Delete account
-    </button>
-  </div>
+    <div className={className} style={style}>
+      {children}
+    </div>
+  </motion.div>
 );
 
-const AccountTab: React.FC = () => {
-  const [isChangeSubOpen, setIsChangeSubOpen] = useState(false);
+const ChangeEmailModal: React.FC<{
+  isOpen: boolean;
+  onClose: () => void;
+}> = ({ isOpen, onClose }) => {
+  const [newEmail, setNewEmail] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setIsLoading(true);
+    window.setTimeout(() => {
+      setIsLoading(false);
+      setNewEmail("");
+      onClose();
+    }, 600);
+  };
+
   return (
-    <div
-      className="tab-content centered_content"
-      id="account_block"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "var(--spacing-l)",
-      }}
-    >
+    <AccountModalShell>
       <div
         style={{
           display: "flex",
-          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          width: "300px",
+          height: "300px",
+          flexShrink: 0,
+          backgroundImage: `url(${changeEmailBg})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+          borderRadius: "var(--border-radius)",
+        }}
+      ></div>
+      <form onSubmit={handleSubmit} style={{ maxWidth: "400px", minWidth: 0 }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "var(--spacing-s)",
+            width: "100%",
+          }}
+        >
+          <h1 style={{ fontSize: "xxx-large", textAlign: "left", margin: 0 }}>
+            Change
+            <br />
+            Email
+          </h1>
+          <input
+            style={{ width: "calc(100% - var(--spacing-s) - var(--spacing-s))" }}
+            type="email"
+            placeholder="New Email"
+            value={newEmail}
+            onChange={(e) => setNewEmail(e.target.value)}
+            disabled={isLoading}
+            required
+          />
+        </div>
+        {error && <p className="error">{error}</p>}
+        <div className="spacer" style={{ height: "16px" }}></div>
+        <div
+          style={{ display: "flex", gap: "var(--spacing-s)", width: "100%" }}
+        >
+          <button
+            className="button"
+            type="submit"
+            disabled={isLoading}
+            style={{
+              flex: 1,
+              opacity: isLoading ? 0.7 : 1,
+              width: "100%",
+            }}
+          >
+            {isLoading ? "Saving..." : "Save"}
+          </button>
+          <button
+            className="button"
+            type="button"
+            onClick={onClose}
+            style={{ flex: 1, width: "100%" }}
+          >
+            Close
+          </button>
+        </div>
+      </form>
+    </AccountModalShell>
+  );
+};
+
+const ChangePasswordModal: React.FC<{
+  isOpen: boolean;
+  onClose: () => void;
+}> = ({ isOpen, onClose }) => {
+  const [oldPassword, setOldPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setIsLoading(true);
+    window.setTimeout(() => {
+      setIsLoading(false);
+      setOldPassword("");
+      setNewPassword("");
+      onClose();
+    }, 600);
+  };
+
+  return (
+    <AccountModalShell>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: "300px",
+          height: "300px",
+          flexShrink: 0,
+          backgroundImage: `url(${changePasswordBg})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+          borderRadius: "var(--border-radius)",
+        }}
+      ></div>
+      <form onSubmit={handleSubmit} style={{ maxWidth: "400px", minWidth: 0 }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "var(--spacing-s)",
+            width: "100%",
+          }}
+        >
+          <h1 style={{ fontSize: "xxx-large", textAlign: "left", margin: 0 }}>
+            Change
+            <br />
+            Password
+          </h1>
+          <input
+            style={{ width: "calc(100% - var(--spacing-s) - var(--spacing-s))" }}
+            type="password"
+            placeholder="Current password"
+            value={oldPassword}
+            onChange={(e) => setOldPassword(e.target.value)}
+            disabled={isLoading}
+            required
+          />
+          <input
+            type="password"
+            placeholder="New password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            disabled={isLoading}
+            style={{ width: "calc(100% - var(--spacing-s) - var(--spacing-s))" }}
+            required
+          />
+        </div>
+        {error && <p className="error">{error}</p>}
+        <div className="spacer" style={{ height: "16px" }}></div>
+        <div
+          style={{ display: "flex", gap: "var(--spacing-s)", width: "100%" }}
+        >
+          <button
+            className="button"
+            type="submit"
+            disabled={isLoading}
+            style={{ flex: 1, opacity: isLoading ? 0.7 : 1 }}
+          >
+            {isLoading ? "Saving..." : "Save"}
+          </button>
+          <button className="button" type="button" onClick={onClose} style={{ flex: 1 }}>
+            Close
+          </button>
+        </div>
+      </form>
+    </AccountModalShell>
+  );
+};
+
+const DEMO_LOGIN_HISTORY = [
+  {
+    login_time: "2026-11-08T09:14:00",
+    ip_address: "192.168.31.84",
+    timezone: "Europe/Moscow",
+    platform: "Linux",
+  },
+  {
+    login_time: "2026-11-07T21:42:00",
+    ip_address: "192.168.31.84",
+    timezone: "Europe/Moscow",
+    platform: "macOS",
+  },
+  {
+    login_time: "2026-11-06T08:03:00",
+    ip_address: "10.0.0.24",
+    timezone: "Europe/Moscow",
+    platform: "Windows",
+  },
+  {
+    login_time: "2026-11-04T18:27:00",
+    ip_address: "192.168.31.84",
+    timezone: "Europe/Moscow",
+    platform: "Linux",
+  },
+];
+
+const LoginHistoryModal: React.FC<{
+  onClose: () => void;
+  container: Element | null;
+}> = ({ onClose, container }) => {
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [onClose]);
+
+  const handleOverlayClick = (e: React.MouseEvent) => {
+    if (contentRef.current && !contentRef.current.contains(e.target as Node)) {
+      onClose();
+    }
+  };
+
+  const formatDate = (iso: string): string => {
+    const date = new Date(iso);
+    return Number.isNaN(date.getTime()) ? iso : date.toLocaleString();
+  };
+
+  const modal = (
+    <motion.div
+      className="modal-overlay"
+      style={{ userSelect: "none" }}
+      initial={{ opacity: 0 }}
+      exit={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5 }}
+      onClick={handleOverlayClick}
+    >
+      <motion.div
+        className="project-modal-content"
+        ref={contentRef}
+        style={{ width: "calc(90% - var(--spacing-xxl) - var(--spacing-xxl))" }}
+        initial={{ opacity: 0, y: -200 }}
+        exit={{ opacity: 0, y: -200 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          className="modal_close_button"
+          onClick={onClose}
+          aria-label="Close"
+          title="Close"
+        >
+          <i className="fa-solid fa-xmark"></i>
+        </button>
+
+        <h2 className="login_history_modal_title">Login history</h2>
+
+        <div className="login_history_table_wrap">
+          <table className="login_history_table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>IP address</th>
+                <th>Timezone</th>
+                <th>Platform</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...DEMO_LOGIN_HISTORY]
+                .sort(
+                  (a, b) =>
+                    new Date(b.login_time).getTime() -
+                    new Date(a.login_time).getTime(),
+                )
+                .map((entry, index) => (
+                  <tr
+                    key={`${entry.login_time}-${entry.ip_address}-${index}`}
+                  >
+                    <td>{formatDate(entry.login_time)}</td>
+                    <td className="login_history_table_ip">
+                      {entry.ip_address}
+                    </td>
+                    <td>{entry.timezone}</td>
+                    <td>{entry.platform}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+
+  return container ? createPortal(modal, container) : modal;
+};
+
+const DeleteAccountModal: React.FC<{
+  isOpen: boolean;
+  onClose: () => void;
+}> = ({ isOpen, onClose }) => {
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const handleDelete = () => {
+    if (!password) {
+      setError("Enter your password");
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    window.setTimeout(() => {
+      setLoading(false);
+      setPassword("");
+      onClose();
+    }, 600);
+  };
+
+  return (
+    <AccountModalShell style={{ flexDirection: "column" }}>
+      <h1 style={{ fontSize: "60px", lineHeight: "0px" }}>Delete account</h1>
+      <input
+        type="password"
+        placeholder="Password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        style={{ width: "100%", maxWidth: "400px" }}
+      />
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "row",
           alignContent: "center",
           alignItems: "center",
           justifyContent: "center",
-          gap: "var(--spacing-l)",
+          width: "100%",
+          maxWidth: "400px",
         }}
       >
-        <div className="account_info_grid">
-          <div
-            className="account_info_block centered_content"
-            style={{ backgroundColor: "var(--bg2)" }}
-          >
-            <div
-              style={{
-                width: "100%",
-                height: "40px",
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "flex-end",
-                alignContent: "center",
-                alignItems: "center",
-              }}
-            ></div>
-            <i
-              className="fa-regular fa-circle-user centered_content"
-              style={{
-                fontSize: "200px",
-                padding: "0px",
-                margin: "0px",
-                flex: "1",
-              }}
-            />
-            <button
-              className="username"
-              style={{ cursor: "text", color: "var(--fg)" }}
-              onClick={() => undefined}
-            >
-              @nighty
-            </button>
-            <p
-              style={{
-                fontSize: "medium",
-                fontWeight: "bolder",
-                opacity: "0.7",
-              }}
-            >
-              nighty@owl.app
-            </p>
-          </div>
-          <div
-            className="account_info_block"
-            style={{ backgroundColor: "var(--bg2)" }}
-          >
-            <div className="spacer" style={{ height: "40px" }}></div>
-            <h1
-              className="centered_content"
-              style={{ fontSize: "120px", flex: "1" }}
-            >
-              $9.99
-            </h1>
-            <p
-              className="username"
-              style={{ fontSize: "x-large", fontWeight: "bolder" }}
-            >
-              Pro
-            </p>
-            <p
-              style={{
-                fontSize: "medium",
-                fontWeight: "bolder",
-                opacity: "0.7",
-              }}
-            >
-              Days before: 27
-            </p>
+        <button
+          className="button"
+          onClick={handleDelete}
+          disabled={loading}
+          style={{ marginRight: "1rem", width: "100%" }}
+        >
+          {loading ? "Deleting..." : "Delete account"}
+        </button>
+        <button
+          className="button"
+          onClick={onClose}
+          disabled={loading}
+          style={{ width: "100%" }}
+        >
+          Cancel
+        </button>
+      </div>
+    </AccountModalShell>
+  );
+};
+
+const AccountTab: React.FC = () => {
+  const [isChangeSubOpen, setIsChangeSubOpen] = useState(false);
+  const [isChangeEmailOpen, setIsChangeEmailOpen] = useState(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+  const [isLoginHistoryOpen, setIsLoginHistoryOpen] = useState(false);
+  const [isDeleteAccountOpen, setIsDeleteAccountOpen] = useState(false);
+  const [isEditingUsername, setIsEditingUsername] = useState(false);
+  const [username, setUsername] = useState("nighty");
+  const tabRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <motion.div
+      ref={tabRef}
+      className="tab-content"
+      id="account_block"
+      initial={{ opacity: 0, y: 100 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3, delay: 0.08 }}
+    >
+      <div className="settings_content">
+        <div className="inner-container">
+          <div style={{ width: "100%", maxWidth: "700px" }}>
+            <div className="settings_list">
+              <h2 className="settings_block_title">
+                <i className="fa-solid fa-user"></i> Account
+              </h2>
+
+              <div className="settings_item">
+                <p className="settings_item_title">
+                  <i className="fa-solid fa-at"></i> Username
+                </p>
+                <span
+                  className="account_control account_control_plain"
+                  title={username}
+                >
+                  <span className="account_control_value">{username}</span>
+                </span>
+              </div>
+
+              <div className="settings_item">
+                <p className="settings_item_title">
+                  <i className="fa-solid fa-envelope"></i> Email
+                </p>
+                <span
+                  className="account_control account_control_plain"
+                  title="nighty@owl.app"
+                >
+                  <span className="account_control_value">nighty@owl.app</span>
+                </span>
+              </div>
+            </div>
+
+            <div className="settings_list">
+              <h2 className="settings_block_title">
+                <i className="fa-solid fa-crown"></i> Subscription
+              </h2>
+
+              <div className="settings_item">
+                <p className="settings_item_title">
+                  <i className="fa-solid fa-crown"></i> Pro
+                </p>
+                <span className="account_control account_control_plain">
+                  <span className="account_control_value">9.99$</span>
+                </span>
+              </div>
+
+              <div className="settings_item">
+                <p className="settings_item_title">
+                  <i className="fa-solid fa-hourglass-half"></i> Days left
+                </p>
+                <span className="account_control account_control_plain">
+                  <span className="account_control_value">27</span>
+                </span>
+              </div>
+
+              <div className="settings_item">
+                <p className="settings_item_title">
+                  <i className="fa-solid fa-rotate"></i> Change subscription plan
+                </p>
+                <button
+                  className="button"
+                  style={{ width: "350px" }}
+                  onClick={() => setIsChangeSubOpen(true)}
+                >
+                  Change
+                </button>
+              </div>
+            </div>
+
+            <div className="settings_list">
+              <h2 className="settings_block_title">
+                <i className="fa-solid fa-shield-halved"></i> Security
+              </h2>
+
+              <div className="settings_item">
+                <p className="settings_item_title">
+                  <i className="fa-solid fa-envelope-circle-check"></i> Email
+                </p>
+                <button
+                  className="button"
+                  style={{ width: "350px" }}
+                  onClick={() => setIsChangeEmailOpen(true)}
+                >
+                  Change email
+                </button>
+              </div>
+
+              <div className="settings_item">
+                <p className="settings_item_title">
+                  <i className="fa-solid fa-key"></i> Password
+                </p>
+                <button
+                  className="button"
+                  style={{ width: "350px" }}
+                  onClick={() => setIsChangePasswordOpen(true)}
+                >
+                  Change password
+                </button>
+              </div>
+
+              <div className="settings_item">
+                <p className="settings_item_title">
+                  <i className="fa-solid fa-at"></i> Username
+                </p>
+                {!isEditingUsername ? (
+                  <button
+                    className="button"
+                    style={{ width: "350px" }}
+                    onClick={() => setIsEditingUsername(true)}
+                  >
+                    Change username
+                  </button>
+                ) : (
+                  <div className="account_edit_control">
+                    <input
+                      className="account_edit_input"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      autoFocus
+                    />
+                    <div className="account_edit_actions">
+                      <button
+                        className="button"
+                        onClick={() => setIsEditingUsername(false)}
+                      >
+                        Save
+                      </button>
+                      <button
+                        className="button"
+                        onClick={() => setIsEditingUsername(false)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="settings_item">
+                <p className="settings_item_title">
+                  <i className="fa-solid fa-clock-rotate-left"></i> Login history
+                </p>
+                <button
+                  className="button"
+                  style={{ width: "350px" }}
+                  onClick={() => setIsLoginHistoryOpen(true)}
+                >
+                  Open
+                </button>
+              </div>
+            </div>
+
+            <div className="settings_list">
+              <h2 className="settings_block_title">
+                <i className="fa-solid fa-right-from-bracket"></i> Actions
+              </h2>
+
+              <div className="settings_item">
+                <button className="button" style={{ width: "100%" }}>
+                  <i className="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </button>
+              </div>
+
+              <div className="settings_item">
+                <button
+                  className="button"
+                  style={{
+                    width: "100%",
+                    color: "var(--red)",
+                    borderColor: "var(--red)",
+                  }}
+                  onClick={() => setIsDeleteAccountOpen(true)}
+                >
+                  <i className="fa-solid fa-trash"></i> Delete account
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-        <AccountControl onOpenSubPlan={() => setIsChangeSubOpen(true)} />
       </div>
+
       <AnimatePresence>
         {isChangeSubOpen && (
           <SubscriptionPlanModal
@@ -5790,8 +6300,32 @@ const AccountTab: React.FC = () => {
             onClose={() => setIsChangeSubOpen(false)}
           />
         )}
+        {isChangeEmailOpen && (
+          <ChangeEmailModal
+            isOpen={isChangeEmailOpen}
+            onClose={() => setIsChangeEmailOpen(false)}
+          />
+        )}
+        {isChangePasswordOpen && (
+          <ChangePasswordModal
+            isOpen={isChangePasswordOpen}
+            onClose={() => setIsChangePasswordOpen(false)}
+          />
+        )}
+        {isLoginHistoryOpen && (
+          <LoginHistoryModal
+            onClose={() => setIsLoginHistoryOpen(false)}
+            container={tabRef.current?.closest(".owl-demo") ?? null}
+          />
+        )}
+        {isDeleteAccountOpen && (
+          <DeleteAccountModal
+            isOpen={isDeleteAccountOpen}
+            onClose={() => setIsDeleteAccountOpen(false)}
+          />
+        )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 };
 
@@ -5980,7 +6514,7 @@ const SettingsTab: React.FC = () => {
     <div className="tab-content" id="settings_block">
     <div className="settings_content">
       <div className="inner-container">
-        <div style={{ width: "100%", maxWidth: "600px" }}>
+        <div style={{ width: "100%", maxWidth: "700px" }}>
           <div className="settings_list">
             <h2 className="settings_block_title">
               <i className="fa-solid fa-user"></i> Account
@@ -6178,7 +6712,7 @@ const SettingsTab: React.FC = () => {
 export type AppDemoProps = { defaultTab?: TabId };
 
 export const AppDemo: React.FC<AppDemoProps> = ({ defaultTab = "home" }) => {
-  const [activeTab] = useState<TabId>(defaultTab);
+  const [activeTab, setActiveTab] = useState<TabId>(defaultTab);
   const [mounted, setMounted] = useState(false);
   const frameRef = useRef<HTMLDivElement | null>(null);
 
@@ -6220,7 +6754,7 @@ export const AppDemo: React.FC<AppDemoProps> = ({ defaultTab = "home" }) => {
       <div className="owl-demo">
         {mounted ? (
           <>
-            <NavBar activeTab={activeTab} onTabChange={() => undefined} />
+            <NavBar activeTab={activeTab} onTabChange={setActiveTab} />
             <div className="owl-demo-body">
               <AnimatePresence mode="wait">
                 <motion.div
