@@ -1,5 +1,7 @@
 import {
   type ReactElement,
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -9,11 +11,39 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import Chart from "chart.js/auto";
-import { MarkdownEditor } from "./MarkdownEditor";
+import {
+  ArcElement,
+  CategoryScale,
+  Chart,
+  DoughnutController,
+  LineController,
+  LineElement,
+  LinearScale,
+  PointElement,
+  Tooltip,
+} from "chart.js";
 import changeEmailBg from "./assets/bg_2.webp";
 import changePasswordBg from "./assets/bg_3.webp";
 import "./styles.css";
+
+// Only the chart types the demo actually draws - "chart.js/auto" would bundle
+// every controller, element and scale.
+Chart.register(
+  ArcElement,
+  CategoryScale,
+  DoughnutController,
+  LineController,
+  LineElement,
+  LinearScale,
+  PointElement,
+  Tooltip,
+);
+
+// The markdown editor (Milkdown) is only needed when a project modal opens,
+// so keep it out of the initial demo chunk.
+const MarkdownEditor = lazy(() =>
+  import("./MarkdownEditor").then((m) => ({ default: m.MarkdownEditor })),
+);
 
 /* ---------------------------------------------------------------------------
  * OWL product demo
@@ -5024,14 +5054,16 @@ const ProjectModal: React.FC<{
             </div>
 
             <div className="project_modal_field project_modal_about">
-              <MarkdownEditor
-                value={formData.about ?? ""}
-                onChange={(markdown) =>
-                  setFormData((prev) => ({ ...prev, about: markdown }))
-                }
-                editable={formData.is_owner}
-                placeholder="About project"
-              />
+              <Suspense fallback={<div className="markdown_editor" />}>
+                <MarkdownEditor
+                  value={formData.about ?? ""}
+                  onChange={(markdown) =>
+                    setFormData((prev) => ({ ...prev, about: markdown }))
+                  }
+                  editable={formData.is_owner}
+                  placeholder="About project"
+                />
+              </Suspense>
             </div>
           </div>
 

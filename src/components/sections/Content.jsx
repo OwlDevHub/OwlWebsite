@@ -10,7 +10,6 @@ const Content = () => {
         <Reveal>
           <div className="card card--large feature-split">
             <div className="feature-split__text">
-              <span className="section-label">About OWL</span>
               <h3>
                 OWL is an applied research team building the future of project
                 management.

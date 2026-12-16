@@ -99,7 +99,6 @@ const DownloadSection = () => {
       <div className="section-inner">
         <Reveal>
           <div className="download-cta">
-            <span className="section-label">Early access</span>
             <h2 className="handwrite_h2">Try OWL now.</h2>
             <p>
               Be the first to try OWL. Early adopters get 20% off the first

@@ -7,7 +7,7 @@ const TermsOfService = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="privacy-page">
+    <div className="privacy-page" id="main-content">
       <div className="privacy-container">
         <div className="spacer" style={{ height: "100px" }}></div>
         <button className="back-link" onClick={() => navigate(-1)}>

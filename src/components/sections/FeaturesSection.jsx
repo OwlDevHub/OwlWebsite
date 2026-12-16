@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRight,
@@ -9,7 +9,7 @@ import {
   faCloud,
   faArrowsRotate,
 } from "@fortawesome/free-solid-svg-icons";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { Reveal } from "../ui/Reveal";
 import LazyDemo from "../ui/LazyDemo";
 
@@ -50,74 +50,94 @@ const syncDevices = [
   { icon: faTablet, label: "Tablet", x: 245, y: 245, p: { top: "81.7%", left: "81.7%" } },
 ];
 
-const SyncStage = () => (
-  <div className="product-window sync-window">
-    <div className="product-window__bar">
-      <span className="product-window__dot" />
-      <span className="product-window__dot" />
-      <span className="product-window__dot" />
-      <span className="product-window__title">owl - sync status</span>
-    </div>
-    <div className="sync-stage">
-      <svg
-        className="sync-stage__lines"
-        viewBox="0 0 300 300"
-        preserveAspectRatio="xMidYMid meet"
-      >
-        {syncDevices.map((d, i) => (
-          <motion.line
-            key={i}
-            x1={syncCenter.x}
-            y1={syncCenter.y}
-            x2={d.x}
-            y2={d.y}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 + i * 0.12, duration: 0.3 }}
-          />
-        ))}
-      </svg>
+const SyncStage = () => {
+  const ref = useRef(null);
+  const inView = useInView(ref, { amount: 0.2 });
 
-      <div className="sync-stage__hub">
-        <div className="sync-stage__hub-icon">
-          <motion.div
-            className="sync-stage__ripple"
-            animate={{ scale: [1, 2.1, 2.1], opacity: [0.5, 0, 0] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut" }}
-          />
-          <motion.div
-            className="sync-stage__ripple"
-            animate={{ scale: [1, 2.1, 2.1], opacity: [0.5, 0, 0] }}
-            transition={{
-              duration: 2.2,
-              repeat: Infinity,
-              ease: "easeOut",
-              delay: 1.1,
-            }}
-          />
-          <FontAwesomeIcon icon={faCloud} />
-        </div>
-        <span className="sync-stage__hub-label">OWL Cloud</span>
+  return (
+    <div
+      ref={ref}
+      className={`product-window sync-window${inView ? "" : " sync-window--paused"}`}
+    >
+      <div className="product-window__bar">
+        <span className="product-window__dot" />
+        <span className="product-window__dot" />
+        <span className="product-window__dot" />
+        <span className="product-window__title">owl - sync status</span>
       </div>
-
-      {syncDevices.map((d, i) => (
-        <motion.div
-          key={i}
-          className="sync-node"
-          style={{ left: d.p.left, top: d.p.top }}
-          initial={{ opacity: 0, scale: 0.85 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3 + (i + 1) * 0.12, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      <div className="sync-stage">
+        <svg
+          className="sync-stage__lines"
+          viewBox="0 0 300 300"
+          preserveAspectRatio="xMidYMid meet"
         >
-          <div className="sync-node__icon">
-            <FontAwesomeIcon icon={d.icon} />
+          {syncDevices.map((d, i) => (
+            <motion.line
+              key={i}
+              x1={syncCenter.x}
+              y1={syncCenter.y}
+              x2={d.x}
+              y2={d.y}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.3 + i * 0.12, duration: 0.3 }}
+            />
+          ))}
+        </svg>
+
+        <div className="sync-stage__hub">
+          <div className="sync-stage__hub-icon">
+            <motion.div
+              className="sync-stage__ripple"
+              animate={
+                inView
+                  ? { scale: [1, 2.1, 2.1], opacity: [0.5, 0, 0] }
+                  : { opacity: 0 }
+              }
+              transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut" }}
+            />
+            <motion.div
+              className="sync-stage__ripple"
+              animate={
+                inView
+                  ? { scale: [1, 2.1, 2.1], opacity: [0.5, 0, 0] }
+                  : { opacity: 0 }
+              }
+              transition={{
+                duration: 2.2,
+                repeat: Infinity,
+                ease: "easeOut",
+                delay: 1.1,
+              }}
+            />
+            <FontAwesomeIcon icon={faCloud} />
           </div>
-          <span className="sync-node__label">{d.label}</span>
-        </motion.div>
-      ))}
+          <span className="sync-stage__hub-label">OWL Cloud</span>
+        </div>
+
+        {syncDevices.map((d, i) => (
+          <motion.div
+            key={i}
+            className="sync-node"
+            style={{ left: d.p.left, top: d.p.top }}
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{
+              delay: 0.3 + (i + 1) * 0.12,
+              duration: 0.4,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+          >
+            <div className="sync-node__icon">
+              <FontAwesomeIcon icon={d.icon} />
+            </div>
+            <span className="sync-node__label">{d.label}</span>
+          </motion.div>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const features = [
   {
@@ -126,11 +146,22 @@ const features = [
     link: { href: "#download_app", label: "Try for free" },
     media: (
       <div className="demo-product">
-        <LazyDemo defaultTab="tasks" />
+        <LazyDemo
+          defaultTab="tasks"
+          previewSrc="/imgs/2.png"
+          previewAlt="OWL kanban board"
+        />
         <DemoBadge />
         <div className="product-window demo-product__shot">
           <div className="product-window__body">
-            <img src="/imgs/2.png" alt="OWL kanban board" />
+            <img
+              src="/imgs/2.png"
+              alt="OWL kanban board"
+              width={1333}
+              height={919}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         </div>
       </div>
@@ -143,11 +174,22 @@ const features = [
     link: { href: "#download_app", label: "Join the beta" },
     media: (
       <div className="demo-product">
-        <LazyDemo defaultTab="projects" />
+        <LazyDemo
+          defaultTab="projects"
+          previewSrc="/imgs/7.png"
+          previewAlt="OWL team collaboration"
+        />
         <DemoBadge />
         <div className="product-window demo-product__shot">
           <div className="product-window__body">
-            <img src="/imgs/7.png" alt="OWL team collaboration" />
+            <img
+              src="/imgs/7.png"
+              alt="OWL team collaboration"
+              width={1333}
+              height={916}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         </div>
       </div>
@@ -190,7 +232,6 @@ const FeaturesSection = () => {
       <div className="section-inner feature-stack">
         <Reveal>
           <div className="section-header">
-            <span className="section-label">Features</span>
             <h2 className="handwrite_h2">
               Everything you need. Nothing you don't.
             </h2>

@@ -1,44 +1,28 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBars,
   faSun,
   faMoon,
   faChevronDown,
+  faMagnifyingGlass,
 } from "@fortawesome/free-solid-svg-icons";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { OwlIcon } from "../ui";
+import useTheme from "../../hooks/useTheme";
+import { openCommandPalette } from "../../utils/commandPalette";
 
 const THEMES = {
   dark: { icon: faMoon },
   light: { icon: faSun },
 };
 
-const useTheme = () => {
-  const [themeName, setThemeName] = useState("dark");
-
-  useEffect(() => {
-    const saved = localStorage.getItem("theme");
-    if (saved === "light") {
-      setThemeName("light");
-    }
-  }, []);
-
-  const applyTheme = useCallback((name) => {
-    document.documentElement.classList.toggle("light", name === "light");
-    localStorage.setItem("theme", name);
-    setThemeName(name);
-  }, []);
-
-  return { themeName, applyTheme };
-};
-
 const Header = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { themeName, applyTheme } = useTheme();
+  const { themeName, toggleTheme } = useTheme();
 
   const [openNav, setOpenNav] = useState(null);
 
@@ -70,9 +54,25 @@ const Header = () => {
     return () => document.removeEventListener("mousedown", handler);
   }, [openNav]);
 
-  const handleToggleClick = useCallback(() => {
-    applyTheme(themeName === "dark" ? "light" : "dark");
-  }, [themeName, applyTheme]);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.documentElement.classList.add("menu-open");
+    window.dispatchEvent(new Event("owl:scroll-lock"));
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.documentElement.classList.remove("menu-open");
+      window.dispatchEvent(new Event("owl:scroll-unlock"));
+    };
+  }, [menuOpen]);
+
+  const isMac =
+    typeof navigator !== "undefined" &&
+    /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
+  const shortcutLabel = isMac ? "⌘K" : "Ctrl K";
 
   const links = [
     { href: "#features", label: "Features" },
@@ -89,6 +89,7 @@ const Header = () => {
       items: [
         { href: "#features", label: "Features" },
         { href: "#pricing", label: "Pricing" },
+        { href: "/pricing", label: "Compare plans" },
         { href: "#download_app", label: "Join Beta" },
       ],
     },
@@ -112,16 +113,27 @@ const Header = () => {
       {isMobile ? (
         <>
           <header className={`mobile-header${scrolled ? " scrolled" : ""}`}>
-            <a href="/" className="header-logo">
+            <Link to="/" className="header-logo">
               <OwlIcon />
               OWL
-            </a>
+            </Link>
             <div className="mobile-header-right">
+              <button
+                className="theme-toggle"
+                onClick={openCommandPalette}
+                aria-label="Open command palette"
+              >
+                <FontAwesomeIcon icon={faMagnifyingGlass} />
+              </button>
               <div className="theme-toggle-wrapper">
                 <button
                   className="theme-toggle"
-                  onClick={handleToggleClick}
-                  aria-label="Toggle theme"
+                  onClick={toggleTheme}
+                  aria-label={
+                    themeName === "dark"
+                      ? "Switch to light theme"
+                      : "Switch to dark theme"
+                  }
                 >
                   <FontAwesomeIcon icon={THEMES[themeName].icon} />
                 </button>
@@ -129,7 +141,9 @@ const Header = () => {
               <button
                 className="mobile-burger"
                 onClick={() => setMenuOpen((v) => !v)}
-                aria-label="Open menu"
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={menuOpen}
+                aria-controls="mobile-menu"
               >
                 Menu
                 <FontAwesomeIcon icon={faBars} />
@@ -140,6 +154,10 @@ const Header = () => {
             {menuOpen && (
               <motion.div
                 className="mobile-menu-overlay"
+                id="mobile-menu"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Navigation"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -197,10 +215,10 @@ const Header = () => {
       ) : (
         <header className={`header${scrolled ? " scrolled" : ""}`}>
           <div className="header-inner">
-            <a href="/" className="header-logo">
+            <Link to="/" className="header-logo">
               <OwlIcon />
               OWL
-            </a>
+            </Link>
             <nav className="header-nav">
               {navGroups.map((group) => (
                 <div key={group.id} style={{ position: "relative" }}>
@@ -269,11 +287,26 @@ const Header = () => {
               </a>
             </nav>
             <div className="header-nav-right">
+              <button
+                type="button"
+                className="palette-trigger"
+                onClick={openCommandPalette}
+                aria-label="Open command palette"
+                aria-keyshortcuts="Control+K Meta+K"
+              >
+                <FontAwesomeIcon icon={faMagnifyingGlass} />
+                <span className="palette-trigger__label">Search</span>
+                <kbd className="palette-trigger__kbd">{shortcutLabel}</kbd>
+              </button>
               <div className="theme-toggle-wrapper">
                 <button
                   className="theme-toggle"
-                  onClick={handleToggleClick}
-                  aria-label="Toggle theme"
+                  onClick={toggleTheme}
+                  aria-label={
+                    themeName === "dark"
+                      ? "Switch to light theme"
+                      : "Switch to dark theme"
+                  }
                 >
                   <FontAwesomeIcon icon={THEMES[themeName].icon} />
                 </button>

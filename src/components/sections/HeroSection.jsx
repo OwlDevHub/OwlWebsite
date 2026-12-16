@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import SmoothScrollHero from "../ui/SmoothScrollHero";
+import Magnetic from "../ui/Magnetic";
 import foregroundImage from "../../assets/1.png";
 import { getRandomBackground } from "../../utils/randomBackground";
 
@@ -54,12 +55,16 @@ const HeroSection = () => {
               </motion.h1>
 
               <motion.div className="hero-cta-group" variants={itemVariants}>
-                <a className="btn btn--primary" href="#download_app">
-                  Join Beta
-                </a>
-                <a className="btn btn--secondary" href="#features">
-                  See how it works
-                </a>
+                <Magnetic>
+                  <a className="btn btn--primary" href="#download_app">
+                    Join Beta
+                  </a>
+                </Magnetic>
+                <Magnetic>
+                  <a className="btn btn--secondary" href="#features">
+                    See how it works
+                  </a>
+                </Magnetic>
               </motion.div>
             </motion.div>
           </div>

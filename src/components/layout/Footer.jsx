@@ -24,6 +24,9 @@ const Footer = () => (
           <a href="#pricing">
             Pricing
           </a>
+          <Link to="/pricing">
+            Compare plans
+          </Link>
           <a href="#download_app">
             Join Beta
           </a>

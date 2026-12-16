@@ -1,6 +1,5 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { useInView } from "framer-motion";
 
 const VARIANTS = {
   fadeUp: {
@@ -22,7 +21,15 @@ const VARIANTS = {
 
 const Reveal = ({ children, variant = "fadeUp", className, as = "div" }) => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-40px" });
+  // A generous bottom margin means the observer fires while the element is
+  // still one viewport away: a fast scroll can no longer jump past it and
+  // leave it stuck at opacity 0.
+  const isInView = useInView(ref, {
+    once: true,
+    amount: 0.01,
+    margin: "0px 0px 100% 0px",
+  });
+  const prefersReducedMotion = useReducedMotion();
   const v = VARIANTS[variant];
   const Component = motion[as];
 
@@ -31,7 +38,7 @@ const Reveal = ({ children, variant = "fadeUp", className, as = "div" }) => {
       ref={ref}
       className={className}
       initial="hidden"
-      animate={isInView ? "visible" : "hidden"}
+      animate={isInView || prefersReducedMotion ? "visible" : "hidden"}
       variants={v}
     >
       {children}
@@ -41,14 +48,19 @@ const Reveal = ({ children, variant = "fadeUp", className, as = "div" }) => {
 
 const RevealStagger = ({ children, className, staggerDelay = 0.06 }) => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-40px" });
+  const isInView = useInView(ref, {
+    once: true,
+    amount: 0.01,
+    margin: "0px 0px 100% 0px",
+  });
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <motion.div
       ref={ref}
       className={className}
       initial="hidden"
-      animate={isInView ? "visible" : "hidden"}
+      animate={isInView || prefersReducedMotion ? "visible" : "hidden"}
       variants={{
         hidden: {},
         visible: {

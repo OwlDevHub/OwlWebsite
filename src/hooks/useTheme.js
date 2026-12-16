@@ -1,30 +1,53 @@
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
+
+/**
+ * Shared theme store.
+ *
+ * The theme lives on <html class="light"> plus localStorage, so any component
+ * (Header, CommandPalette, ...) can read and change it and stay in sync.
+ */
+
+const listeners = new Set();
+
+const getSnapshot = () => {
+  if (typeof document === "undefined") return "dark";
+  return document.documentElement.classList.contains("light") ? "light" : "dark";
+};
+
+const getServerSnapshot = () => "dark";
+
+const subscribe = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+const emit = () => {
+  listeners.forEach((listener) => listener());
+};
+
+export const applyTheme = (name) => {
+  document.documentElement.classList.toggle("light", name === "light");
+  localStorage.setItem("theme", name);
+  emit();
+};
+
+export const toggleTheme = () => {
+  applyTheme(getSnapshot() === "dark" ? "light" : "dark");
+};
 
 const useTheme = () => {
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const themeName = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
 
-  // При загрузке компонента проверяем сохраненную тему
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "light") {
-      setIsDarkMode(false);
-      document.documentElement.classList.add("light");
-    }
-  }, []);
-
-  // Функция для переключения темы
-  const toggleTheme = () => {
-    if (isDarkMode) {
-      document.documentElement.classList.add("light");
-      localStorage.setItem("theme", "light");
-    } else {
-      document.documentElement.classList.remove("light");
-      localStorage.setItem("theme", "dark");
-    }
-    setIsDarkMode(!isDarkMode);
+  return {
+    themeName,
+    isDarkMode: themeName === "dark",
+    applyTheme,
+    toggleTheme,
   };
-
-  return { isDarkMode, toggleTheme };
 };
 
 export default useTheme;

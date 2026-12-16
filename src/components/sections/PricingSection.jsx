@@ -1,64 +1,27 @@
 import { useRef, useState, useCallback } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
+import { Link } from "react-router-dom";
 import { Reveal, RevealStagger, RevealItem } from "../ui/Reveal";
-
-const plans = [
-  {
-    name: "Free",
-    price: 0,
-    period: "month",
-    about:
-      "Free forever. Basic access to the app's core features with limits on usage and data volume",
-    cta: "Start Free",
-    featured: false,
-    features: [
-      "Up to 3 projects",
-      "Task & project management",
-      "CLI mode",
-      "Community support",
-    ],
-  },
-  {
-    name: "Pro",
-    price: 5.9,
-    period: "month",
-    about:
-      "Enhanced features for professional users, including prioritized support and increased limits",
-    cta: "Go Pro",
-    featured: true,
-    features: [
-      "Unlimited projects",
-      "Real-time collaboration",
-      "Cross-device sync",
-    ],
-  },
-  {
-    name: "Premium",
-    price: 8.9,
-    period: "month",
-    about:
-      "Full access to all app features, including exclusive content and personalized settings",
-    cta: "Go Premium",
-    featured: false,
-    features: [
-      "Everything in Pro",
-      "Admin controls & roles",
-      "Custom integrations",
-      "Priority support",
-    ],
-  },
-];
+import TiltCard from "../ui/TiltCard";
+import plans from "../../data/plans";
 
 const PricingSection = () => {
   const [activeDot, setActiveDot] = useState(0);
   const wrapRef = useRef(null);
+  const tickingRef = useRef(false);
 
+  // rAF-throttled: the scroll event fires much faster than we can render.
   const onScroll = useCallback(() => {
-    const el = wrapRef.current;
-    if (!el) return;
-    const idx = Math.round(el.scrollLeft / el.clientWidth);
-    setActiveDot(Math.min(idx, plans.length - 1));
+    if (tickingRef.current) return;
+    tickingRef.current = true;
+    requestAnimationFrame(() => {
+      tickingRef.current = false;
+      const el = wrapRef.current;
+      if (!el) return;
+      const idx = Math.round(el.scrollLeft / el.clientWidth);
+      setActiveDot(Math.min(idx, plans.length - 1));
+    });
   }, []);
 
   return (
@@ -66,7 +29,6 @@ const PricingSection = () => {
       <div className="section-inner">
         <Reveal>
           <div className="section-header">
-            <span className="section-label">Pricing</span>
             <h2 className="handwrite_h2">
               Start free. Scale when you're ready.
             </h2>
@@ -79,7 +41,7 @@ const PricingSection = () => {
           <RevealStagger className="pricing-grid" staggerDelay={0.08}>
             {plans.map((plan) => (
               <RevealItem key={plan.name} variant="fadeUp">
-                <div
+                <TiltCard
                   className={`pricing-card${plan.featured ? " featured" : ""}`}
                 >
                   <h3>{plan.name}</h3>
@@ -105,7 +67,7 @@ const PricingSection = () => {
                   >
                     {plan.cta}
                   </a>
-                </div>
+                </TiltCard>
               </RevealItem>
             ))}
           </RevealStagger>
@@ -114,6 +76,11 @@ const PricingSection = () => {
           OWL is currently in closed beta - pricing plans will become available
           after the release.
         </p>
+        <div className="pricing-more">
+          <Link to="/pricing" className="feature-split__link">
+            Compare all plans <span aria-hidden="true">→</span>
+          </Link>
+        </div>
         <div className="pricing-dots">
           {plans.map((_, i) => (
             <span
